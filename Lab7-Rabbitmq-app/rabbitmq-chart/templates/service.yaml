@@ -1,0 +1,60 @@
+---
+# Headless service for StatefulSet
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "rabbitmq.fullname" . }}-headless
+  labels:
+    {{- include "rabbitmq.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  ports:
+  - name: amqp
+    port: {{ .Values.service.port }}
+    targetPort: amqp
+  - name: management
+    port: {{ .Values.service.managementPort }}
+    targetPort: management
+  selector:
+    {{- include "rabbitmq.selectorLabels" . | nindent 4 }}
+---
+# Regular service for client connections
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "rabbitmq.fullname" . }}
+  labels:
+    {{- include "rabbitmq.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - name: amqp
+    port: {{ .Values.service.port }}
+    targetPort: amqp
+    protocol: TCP
+  - name: management
+    port: {{ .Values.service.managementPort }}
+    targetPort: management
+    protocol: TCP
+  selector:
+    {{- include "rabbitmq.selectorLabels" . | nindent 4 }}
+{{- if .Values.managementService.enabled }}
+---
+# Management UI Service (for port-forwarding or LoadBalancer)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "rabbitmq.fullname" . }}-management
+  labels:
+    {{- include "rabbitmq.labels" . | nindent 4 }}
+    app.kubernetes.io/component: management
+spec:
+  type: {{ .Values.managementService.type }}
+  ports:
+  - name: http
+    port: 15672
+    targetPort: management
+    protocol: TCP
+  selector:
+    {{- include "rabbitmq.selectorLabels" . | nindent 4 }}
+{{- end }}

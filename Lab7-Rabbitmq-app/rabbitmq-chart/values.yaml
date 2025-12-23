@@ -1,0 +1,41 @@
+# RabbitMQ Configuration
+replicaCount: 1
+
+image:
+  repository: rabbitmq
+  tag: "3.12-management"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 5672
+  managementPort: 15672
+
+auth:
+  username: user
+  password: password
+  erlangCookie: secretcookie
+
+persistence:
+  enabled: true
+  storageClass: "gp2"  # AWS EBS storage class
+  size: 5Gi
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+# Management UI Service (optional - for debugging)
+managementService:
+  enabled: true
+  type: ClusterIP
+
+# Security context
+securityContext:
+  runAsUser: 999
+  runAsGroup: 999
+  fsGroup: 999

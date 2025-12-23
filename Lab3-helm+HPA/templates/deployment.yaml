@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.labels.app }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.labels.app }}
+spec:
+  replicas: {{ .Values.python_app.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.labels.app }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.labels.app }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.python_app.image.repository }}:{{ .Values.python_app.image.tag }}"
+          imagePullPolicy: {{ .Values.python_app.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.python_app.service.port }}
+          env:
+            - name: REDIS_HOST
+              value: "{{ .Values.labels.app }}-redis"   # Kubernetes Service name for Redis
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_DB
+              value: "0"
+            - name: APP_PORT
+              value: "{{ .Values.python_app.env.APP_PORT }}"
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "128Mi"
+            limits:
+              cpu: "20m"
+              memory: "256Mi"
+
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.labels.app }}-redis
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.labels.app }}-redis
+spec:
+  replicas: {{ .Values.redis.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.labels.app }}-redis
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.labels.app }}-redis
+    spec:
+      containers:
+        - name: redis
+          image: "{{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}"
+          imagePullPolicy: {{ .Values.redis.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.redis.service.port }}

@@ -1,0 +1,126 @@
+# Application Configuration
+replicaCount: 2
+
+image:
+  repository: your-ecr-repo/python-rabbitmq-app  # Replace with your ECR repository
+  tag: "latest"
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+# Database Configuration (RDS)
+database:
+  host: "your-rds-endpoint.region.rds.amazonaws.com"  # Replace with your RDS endpoint
+  port: "5432"
+  name: "appdb"
+  username: "postgres"
+  password: "your-db-password"  # Use secrets in production!
+
+# RabbitMQ Configuration
+rabbitmq:
+  host: "rabbitmq"  # Service name of RabbitMQ
+  port: "5672"
+  username: "user"
+  password: "password"
+  queue: "task_queue"
+
+# Consumer Configuration
+consumer:
+  enabled: true
+  replicaCount: 2
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"
+
+# API/Producer Configuration
+api:
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "1000m"
+
+# Horizontal Pod Autoscaler (HPA) Configuration
+autoscaling:
+  enabled: true
+  
+  # API HPA Configuration
+  api:
+    minReplicas: 2
+    maxReplicas: 10
+    metrics:
+      # CPU-based scaling
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 70
+      # Memory-based scaling
+      - type: Resource
+        resource:
+          name: memory
+          target:
+            type: Utilization
+            averageUtilization: 80
+    behavior:
+      scaleDown:
+        stabilizationWindowSeconds: 60
+        policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 15
+      scaleUp:
+        stabilizationWindowSeconds: 0
+        policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+        selectPolicy: Max
+  
+  # Consumer HPA Configuration
+  consumer:
+    minReplicas: 1
+    maxReplicas: 8
+    metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 60
+      - type: Resource
+        resource:
+          name: memory
+          target:
+            type: Utilization
+            averageUtilization: 75
+
+# Ingress (optional)
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: app.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# ServiceMonitor for Prometheus (optional)
+serviceMonitor:
+  enabled: false
+  interval: 30s

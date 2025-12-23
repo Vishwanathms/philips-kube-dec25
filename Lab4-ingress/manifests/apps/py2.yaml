@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: py2
+  labels:
+    app: py2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: py2
+  template:
+    metadata:
+      labels:
+        app: py2
+    spec:
+      containers:
+      - name: py2
+        image: python:3.11-slim
+        command: ["python","-c"]
+        args:
+          - |
+            from http.server import BaseHTTPRequestHandler, HTTPServer
+            class H(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    self.send_response(200); self.end_headers()
+                    self.wfile.write(b'Hello from PY2')
+            HTTPServer(("",8080),H).serve_forever()
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: py2-svc
+spec:
+  selector:
+    app: py2
+  ports:
+  - port: 80
+    targetPort: 8080

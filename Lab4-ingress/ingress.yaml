@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: python-alb-ingress
+  namespace: u15
+  annotations:
+    #kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/group.name: python-demo
+spec:
+  ingressClassName: alb   # 🔥 REQUIRED LINE
+  rules:
+  - http:
+      paths:
+      - path: /py1
+        pathType: Prefix
+        backend:
+          service:
+            name: py1-svc
+            port:
+              number: 80
+      - path: /py2
+        pathType: Prefix
+        backend:
+          service:
+            name: py2-svc
+            port:
+              number: 80

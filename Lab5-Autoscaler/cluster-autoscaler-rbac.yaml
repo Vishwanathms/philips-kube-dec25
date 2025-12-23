@@ -1,0 +1,71 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-autoscaler
+rules:
+# Core read permissions
+- apiGroups: [""]
+  resources:
+    - nodes
+    - namespaces
+    - pods
+    - services
+    - endpoints
+    - replicationcontrollers
+    - persistentvolumes
+    - persistentvolumeclaims
+  verbs: ["get","list","watch"]
+
+# CLUSTER-WIDE EVENTS (THIS FIXES u15 ERROR)
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["create","patch","update"]
+
+# Workloads
+- apiGroups: ["apps"]
+  resources: ["deployments","replicasets","statefulsets","daemonsets"]
+  verbs: ["get","list","watch"]
+
+# Jobs
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get","list","watch","patch"]
+
+# PodDisruptionBudgets
+- apiGroups: ["policy"]
+  resources: ["poddisruptionbudgets"]
+  verbs: ["get","list","watch"]
+
+# Storage / CSI
+- apiGroups: ["storage.k8s.io"]
+  resources:
+    - storageclasses
+    - csinodes
+    - csidrivers
+    - csistoragecapacities
+  verbs: ["get","list","watch"]
+
+# Node status updates
+- apiGroups: [""]
+  resources: ["nodes/status"]
+  verbs: ["patch","update"]
+
+# Leader election
+- apiGroups: ["coordination.k8s.io"]
+  resources: ["leases"]
+  verbs: ["create","get","list","watch","update"]
+
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-autoscaler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-autoscaler
+subjects:
+- kind: ServiceAccount
+  name: cluster-autoscaler
+  namespace: kube-system

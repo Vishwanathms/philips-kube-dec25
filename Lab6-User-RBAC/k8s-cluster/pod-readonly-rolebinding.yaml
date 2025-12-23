@@ -1,0 +1,14 @@
+# pod-readonly-rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pod-readonly-binding
+  namespace: u15
+subjects:
+- kind: User
+  name: user15
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: pod-readonly
+  apiGroup: rbac.authorization.k8s.io

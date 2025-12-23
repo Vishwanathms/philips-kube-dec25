@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.labels.app }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.labels.app }}
+spec:
+  type: {{ .Values.python_app.service.type }}
+  selector:
+    app: {{ .Values.labels.app }}
+  ports:
+    - port: {{ .Values.python_app.service.port }}
+      targetPort: {{ .Values.python_app.service.targetPort }}
+      
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.labels.app }}-redis
+  namespace: {{ .Values.namespace }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.redis.service.port }}
+      targetPort: {{ .Values.redis.service.port }}
+  selector:
+    app: {{ .Values.labels.app }}-redis

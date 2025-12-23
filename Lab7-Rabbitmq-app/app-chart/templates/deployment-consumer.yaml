@@ -1,0 +1,30 @@
+{{- if .Values.consumer.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "python-rabbitmq-app.fullname" . }}-consumer
+  labels:
+    {{- include "python-rabbitmq-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: consumer
+spec:
+  replicas: {{ .Values.consumer.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "python-rabbitmq-app.consumerSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "python-rabbitmq-app.consumerSelectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: consumer
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command: ["python"]
+        args: ["consumer.py"]
+        envFrom:
+        - secretRef:
+            name: {{ include "python-rabbitmq-app.fullname" . }}-secrets
+        resources:
+          {{- toYaml .Values.consumer.resources | nindent 10 }}
+{{- end }}

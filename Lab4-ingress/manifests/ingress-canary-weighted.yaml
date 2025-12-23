@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: python-alb-ingress
+  namespace: u15
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+
+    # Canary forward action: 90% py1 stable, 10% py1-canary
+    alb.ingress.kubernetes.io/actions.py1-forward: >
+      {
+        "type":"forward",
+        "forwardConfig":{
+          "targetGroups":[
+            {
+              "serviceName":"py1-svc",
+              "servicePort":"80",
+              "weight":90
+            },
+            {
+              "serviceName":"py1-canary-svc",
+              "servicePort":"80",
+              "weight":10
+            }
+          ]
+        }
+      }
+spec:
+  ingressClassName: alb
+  rules:
+  - http:
+      paths:
+      - path: /py1
+        pathType: Prefix
+        backend:
+          service:
+            name: py1-forward
+            port:
+              name: use-annotation
+      - path: /py2
+        pathType: Prefix
+        backend:
+          service:
+            name: py2-svc
+            port:
+              number: 80

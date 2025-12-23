@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: py1-canary
+  labels:
+    app: py1-canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: py1-canary
+  template:
+    metadata:
+      labels:
+        app: py1-canary
+    spec:
+      containers:
+      - name: py1-canary
+        image: python:3.11-slim
+        command: ["python","-c"]
+        args:
+          - |
+            from http.server import BaseHTTPRequestHandler, HTTPServer
+            class H(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    self.send_response(200); self.end_headers()
+                    self.wfile.write(b'Hello from PY1 CANARY')
+            HTTPServer(("",8080),H).serve_forever()
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: py1-canary-svc
+spec:
+  selector:
+    app: py1-canary
+  ports:
+  - port: 80
+    targetPort: 8080

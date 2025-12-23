@@ -1,0 +1,4 @@
+resources:
+  - python-app.yaml
+  - redis-app.yaml
+  - hpa.yaml

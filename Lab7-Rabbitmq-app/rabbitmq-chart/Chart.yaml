@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq
+description: RabbitMQ Helm Chart for message queuing
+type: application
+version: 1.0.0
+appVersion: "3.12"

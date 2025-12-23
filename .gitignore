@@ -1,0 +1,12 @@
+test-script
+index.yaml
+python-app-0.1.0.tgz
+my-version
+*.crt
+*.csr
+*.key
+.terraform/
+.terraform.lock.hcl
+**/.terraform/*
+*.tfstate
+*.tfstate.*

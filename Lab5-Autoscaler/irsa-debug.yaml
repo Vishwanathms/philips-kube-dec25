@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: irsa-debug
+  namespace: kube-system
+spec:
+  serviceAccountName: cluster-autoscaler
+  restartPolicy: Never
+  containers:
+  - name: awscli
+    image: amazon/aws-cli:2.15.30
+    command: ["sleep", "3600"]

@@ -1,0 +1,41 @@
+namespace: u15
+
+python_app:
+  replicaCount: 110
+
+  image:
+    #repository: vishwacloudlab/jenkins-docker-lab
+    repository: vishwacloudlab/py-redis-dec25
+    tag: 6
+    pullPolicy: IfNotPresent
+
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 5000
+
+  env:
+    APP_PORT: 5000
+
+hpa:
+  enabled: true
+  minReplicas: 100
+  maxReplicas: 110
+  targetCPUUtilizationPercentage: 30
+
+labels:
+  app: python-app
+
+resources: {}
+
+redis:
+  replicaCount: 1
+  image:
+    repository: redis
+    tag: "7"
+    pullPolicy: IfNotPresent
+  service:
+    port: 6379
+
+networkPolicy:
+  enabled: true

@@ -1,0 +1,183 @@
+# Helm values for kube-prometheus-stack on EKS Fargate
+# Fargate doesn't support EBS volumes or DaemonSets
+
+# Prometheus Configuration
+prometheus:
+  prometheusSpec:
+    retention: ${prometheus_retention}
+    retentionSize: "45GB"
+    
+    # Resource requests and limits
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+    
+    # NO PERSISTENT STORAGE ON FARGATE - Use emptyDir
+    storageSpec: {}
+    
+    # Service monitors
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    
+    # Additional scrape configs
+    additionalScrapeConfigs: []
+
+  # Ingress configuration (optional)
+  ingress:
+    enabled: false
+
+# Grafana Configuration
+grafana:
+  enabled: true
+  
+  adminPassword: ${grafana_admin_password}
+  
+  # NO PERSISTENT STORAGE ON FARGATE - Data will be lost on pod restart
+  persistence:
+    enabled: false
+  
+  # Resource limits
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  
+  # Datasources - Override default configuration  sidecar:
+    datasources:
+      enabled: true
+      defaultDatasourceEnabled: true
+  
+  # Dashboard providers
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+      - name: 'custom'
+        orgId: 1
+        folder: 'Custom'
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/custom
+  
+  # Pre-installed dashboards
+  dashboards:
+    default:
+      kubernetes-cluster:
+        gnetId: 7249
+        revision: 1
+        datasource: Prometheus
+      kubernetes-pods:
+        gnetId: 6417
+        revision: 1
+        datasource: Prometheus
+      rabbitmq-overview:
+        gnetId: 10991
+        revision: 11
+        datasource: Prometheus
+  
+  # Ingress (optional)
+  ingress:
+    enabled: false
+  
+  # Service type
+  service:
+    type: ClusterIP
+    port: 80
+
+# Alertmanager Configuration
+alertmanager:
+  enabled: ${enable_alertmanager}
+  
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+    
+    # NO PERSISTENT STORAGE ON FARGATE
+    storage: {}
+  
+  config:
+    global:
+      resolve_timeout: 5m
+    
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 10s
+      group_interval: 10s
+      repeat_interval: 12h
+      receiver: 'null'
+      routes:
+      - match:
+          alertname: Watchdog
+        receiver: 'null'
+    
+    receivers:
+    - name: 'null'
+
+# Prometheus Operator
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# Node Exporter - DISABLED FOR FARGATE
+# Fargate doesn't allow DaemonSets to run on all nodes
+nodeExporter:
+  enabled: false
+
+# Kube State Metrics
+kubeStateMetrics:
+  enabled: true
+
+# Default rules
+defaultRules:
+  create: true
+  rules:
+    alertmanager: true
+    etcd: false
+    configReloaders: true
+    general: true
+    k8s: true
+    kubeApiserverAvailability: true
+    kubeApiserverSlos: true
+    kubelet: true
+    kubeProxy: false
+    kubePrometheusGeneral: true
+    kubePrometheusNodeRecording: false  # Disabled since no node exporter
+    kubernetesApps: true
+    kubernetesResources: true
+    kubernetesStorage: true
+    kubernetesSystem: true
+    kubeScheduler: false
+    kubeStateMetrics: true
+    network: true
+    node: false  # Disabled since no node exporter
+    nodeExporterAlerting: false  # Disabled since no node exporter
+    nodeExporterRecording: false  # Disabled since no node exporter
+    prometheus: true
+    prometheusOperator: true

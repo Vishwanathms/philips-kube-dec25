@@ -1,0 +1,11 @@
+namespace: u01
+
+namePrefix: dev-
+
+images:
+  - name: vishwacloudlab/py-redis-dec25
+    newTag: dev
+
+replicas:
+  - name: python-app
+    count: 2

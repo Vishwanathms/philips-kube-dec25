@@ -1,0 +1,44 @@
+{{- if .Values.autoscaling.enabled }}
+---
+# HPA for API Pods
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "python-rabbitmq-app.fullname" . }}-api-hpa
+  labels:
+    {{- include "python-rabbitmq-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "python-rabbitmq-app.fullname" . }}-api
+  minReplicas: {{ .Values.autoscaling.api.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.api.maxReplicas }}
+  metrics:
+    {{- toYaml .Values.autoscaling.api.metrics | nindent 4 }}
+  {{- if .Values.autoscaling.api.behavior }}
+  behavior:
+    {{- toYaml .Values.autoscaling.api.behavior | nindent 4 }}
+  {{- end }}
+---
+# HPA for Consumer Pods
+{{- if .Values.consumer.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "python-rabbitmq-app.fullname" . }}-consumer-hpa
+  labels:
+    {{- include "python-rabbitmq-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: consumer
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "python-rabbitmq-app.fullname" . }}-consumer
+  minReplicas: {{ .Values.autoscaling.consumer.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.consumer.maxReplicas }}
+  metrics:
+    {{- toYaml .Values.autoscaling.consumer.metrics | nindent 4 }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,18 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Federated": "arn:aws:iam::443370714870:oidc-provider/oidc.eks.us-west-2.amazonaws.com/id/9B83A3983BA5FAFEC2ABCCD98DA2E723"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+                "StringEquals": {
+                    "oidc.eks.us-west-2.amazonaws.com/id/9B83A3983BA5FAFEC2ABCCD98DA2E723:sub": "system:serviceaccount:kube-system:aws-load-balancer-controller",
+                    "oidc.eks.us-west-2.amazonaws.com/id/9B83A3983BA5FAFEC2ABCCD98DA2E723:aud": "sts.amazonaws.com"
+                }
+            }
+        }
+    ]
+}
